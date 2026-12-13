@@ -28,6 +28,18 @@
     return need === 0 || !(bagFt3 > 0) ? 0 : Math.ceil(need / bagFt3 - 1e-9);
   };
 
+  // QUIKRETE Fast-Setting Concrete Mix (No. 1004) data sheet: poured dry into a post hole to 3-4 in below the top,
+  // then soaked with about 1 gal of water per 50 lb bag; the top is filled with soil or sod.
+  const FAST_SET_BAGS = [{ lb: 50, yield: 0.375 }, { lb: 60, yield: 0.45 }];
+  const FAST_SET_GAL_PER_50LB = 1;
+  const FAST_SET_LIFT_IN = 30; // holes deeper than this are filled and soaked in two lifts
+  // Dry-pour concrete around one square post: hole diameter and depth in inches, post width in inches, soil cap in inches.
+  function dryPost(holeDiamIn, holeDepthIn, postIn, capIn = 3) {
+    const fillFt = Math.max(0, pos(holeDepthIn) - pos(capIn)) / 12;
+    const ft3 = Math.max(0, cylinder(holeDiamIn, fillFt) - (pos(postIn) / 12) ** 2 * fillFt);
+    return { ft3, lifts: pos(holeDepthIn) > FAST_SET_LIFT_IN ? 2 : 1 };
+  }
+
   function concrete(ft3, wastePct = 0) {
     const total = pos(ft3) * (1 + pos(wastePct) / 100);
     return {
@@ -310,7 +322,8 @@
 
   root.DiyEngine = {
     FT3_PER_YD3, CONCRETE_BAGS, CONCRETE_LB_PER_FT3, BULK_BAGS, SOIL_BAGS, GRAVEL_BAG, GRAVEL_TONS_PER_YD3,
-    slab, circleSlab, cylinder, bagsFor, concrete, bulk, yardCovers, soil, gravel, tonCovers, paint, buyPaint, perimeter,
+    slab, circleSlab, cylinder, bagsFor, concrete,
+    FAST_SET_BAGS, FAST_SET_GAL_PER_50LB, FAST_SET_LIFT_IN, dryPost, bulk, yardCovers, soil, gravel, tonCovers, paint, buyPaint, perimeter,
     SAND_BAG_FT3, pavers, baseArea, fence, fenceRails,
     M3_PER_YD3, partArea, cubicYards, truckBed, truckLoad, bagsByWeight,
     RW_BASE_WIDTH_IN, RW_BASE_DEPTH_IN, RW_DRAIN_IN, retainingWall, ringWallFt,
